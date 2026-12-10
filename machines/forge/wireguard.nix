@@ -14,6 +14,8 @@ let
   removeRelayJumps = lib.concatMapStrings (
     match: "${iptables} -D FORWARD ${match} -j forge-lab-relay 2>/dev/null || true\n"
   ) relayJumps;
+  # T3 and the review desk on the workstation.
+  mobilePorts = "3773,7341";
   mobileJumps = [
     "-i wg0 -s ${iphone}"
     "-o wg0 -d ${iphone}"
@@ -42,8 +44,8 @@ in
         ${pkgs.iptables}/bin/iptables-restore -w --noflush <<'MOBILE_RULES'
         *filter
         -F forge-t3-mobile
-        -A forge-t3-mobile -i wg0 -o wg0 -s ${iphone} -d ${workstation} -p tcp --dport 3773 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
-        -A forge-t3-mobile -i wg0 -o wg0 -s ${workstation} -d ${iphone} -p tcp --sport 3773 -m conntrack --ctstate ESTABLISHED -j ACCEPT
+        -A forge-t3-mobile -i wg0 -o wg0 -s ${iphone} -d ${workstation} -p tcp -m multiport --dports ${mobilePorts} -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+        -A forge-t3-mobile -i wg0 -o wg0 -s ${workstation} -d ${iphone} -p tcp -m multiport --sports ${mobilePorts} -m conntrack --ctstate ESTABLISHED -j ACCEPT
         -A forge-t3-mobile -j DROP
         COMMIT
         MOBILE_RULES
