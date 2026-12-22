@@ -1,6 +1,7 @@
 _: {
   imports = [
     ./cmux.nix
+    ./rex
     ./terminal-background.nix
     ./sketchybar
     ./jankyborders
