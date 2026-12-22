@@ -1,5 +1,6 @@
 _: {
   imports = [
+    ./build-storage
     ./desktop
     ./emudhra-cli.nix
     ./homebrew

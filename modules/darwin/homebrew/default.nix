@@ -83,6 +83,7 @@ _: {
       "spotify"
       "cmux"
       "rex-app"
+      "antigravity-cli"
       "notion"
       "shottr"
       "powershell"
