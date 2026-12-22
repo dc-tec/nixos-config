@@ -102,6 +102,127 @@ branch appear first. Verify stale evidence before relying on it. Review
 Desk data stays local. The block does not start reviews or change GitHub or
 Review Desk records.
 
+#### KubeBao Client Impact
+
+Press **⌘⌥I** from a KubeBao terminal, the Overview or a repository panel.
+The floating block compares the local Operator Client with each of the six
+other KubeBao repositories. From a linked worktree, it uses that checkout
+for the selected repository and the configured checkouts for the others.
+The Overview uses all configured checkouts.
+
+1. Select a consumer on **1 Consumers**. Press **Space** for the pin and
+   comparison details, or **Enter** to inspect its packages.
+2. Select a package on **2 Packages** and press **Enter**. Use **3 Symbols**
+   to inspect changed client exports and calls to changed helpers. Use
+   **4 Code** and **5 Tests** to find consumer references. **6 Docs** lists
+   Markdown mentions for the consumer.
+3. Press **/** to filter. On a reference with multiple locations, use
+   **n** and **p** to select a location. Press **v** to open the indicated
+   line in a read-only Neovim panel. Press **q** to return.
+4. Press **Esc** to leave details, clear the filter, remove the package or
+   consumer selection, or close the panel. Press **r** to read the files again.
+
+The comparison uses local Git objects and the requirements in each root
+`go.mod`. It includes saved edits and nonignored untracked Go files.
+**Same tree** means two commit IDs have identical Git trees. **Same Go**
+means only the production Go sources in scope match. **No pin** means
+the module has no declared client requirement. Missing revisions, parse
+errors and replacements leave the comparison unverified.
+
+The index uses Go syntax. **Direct** counts references to changed exports.
+**Via call** follows named functions in the same package. **Package** flags
+a changed import without a matched declaration for that reference. The
+index skips nested modules, vendored code and test fixtures. It does not
+resolve receiver calls, interfaces, build constraints, workspace overrides
+or the module graph selected at build time. Test references indicate where
+to investigate. The block does not run tests, fetch code, update pins or
+establish release compatibility.
+
+#### KubeBao Architecture Explorer
+
+Press **⌘⌥A** in a KubeBao terminal or repository panel to explore that
+checkout. If the terminal's working directory contains a Go package, the
+explorer selects it first. In **KubeBao · Overview**, press **a** on a row
+to explore its repository. **⌘⌥A** from the Overview opens Lifecycle Operator.
+
+1. On **1 Packages**, press **/** to filter. Press **Space** to read the
+   package description or **Enter** to open **2 Links**.
+2. Follow an import or a package that imports the selection with **Enter**.
+   **Test uses** and **Used by test** mark links found only in test files.
+   Press **v** to inspect the import in read-only Neovim. Press **q** to return.
+3. Use **3 Decisions** to inspect recorded decisions and invariants. Use
+   **n** and **p** to select a cited function or test. Press **v** to open it.
+   The explorer checks for a unique symbol in the cited file again before
+   opening it. Unresolved citations remain visible in the details.
+4. Browse declarations on **4 Code**, tests on **5 Tests**, and reviewed
+   pull requests and up to 12 local commits on **6 History**. **7 Findings**
+   lists saved open or changed findings for the package. Where available,
+   **d** opens Review Desk and **g** opens GitHub.
+5. Press **Esc** to leave details, clear a filter, retrace links, or close
+   the panel. Press **r** to refresh after saving edits or changing branches.
+
+The graph includes imports within the root Go module. It groups files by
+directory, includes nonignored untracked files, and skips nested modules,
+vendored code and test fixtures. It includes all build constraints. The
+explorer does not compile code or run tests. **Changed** covers saved edits
+and changes since the merge base with the local `origin/main` when available.
+**Partial** marks packages with Go syntax errors. History follows current
+Go file paths and can omit renamed or deleted files.
+
+Only Lifecycle Operator has a local Review Desk connection. The explorer
+uses the recorded map revision for area names and responsibilities. **Map
+stale** means the recorded map needs review. Package links always come
+from local source. The explorer reads Review Desk on open and refresh.
+Local navigation works when Review Desk is offline.
+
+#### Markdown reader
+
+Press **⌘⌥B** in a local Rex terminal. Type part of a path, use the arrow
+keys to select a document, and press **Enter**. In a Git worktree, the
+picker starts at the checkout root. Outside Git it starts in the terminal's
+working directory. Customer workspaces need no additional configuration.
+
+The picker includes tracked and nonignored untracked Markdown files. Press
+**Tab** to switch to local drafts. This view lists Git-ignored Markdown,
+including local workstream notes, and skips common build and dependency
+directories. The reader accepts UTF-8 `.md`, `.markdown`, and `.mdx` files
+up to 1 MiB. It treats MDX as Markdown. It skips symbolic links.
+
+| Key | Action |
+| --- | --- |
+| **f** | Choose another document in this checkout. |
+| **o** | Jump to a heading. |
+| **/**, **Enter**, **n**, **p** | Search, then move between matches. |
+| **j**, **k**, **Space**, **PageUp** | Scroll by line or page. |
+| **l** | Choose a relative document link or heading anchor. Press **Esc** to return. |
+| **s** | Switch between the rendered passage and its source. |
+| **e** | Edit the current file at the corresponding source line in Neovim. Save and quit to return. |
+| **v** | List the paths in `verifiedBy`. Press **Enter** for a read-only source preview or **a** for the Go package in KubeBao Architecture Explorer. |
+| **r** | Reload the saved file. The reader also checks for saved changes every 2.5 seconds while reading. |
+| **?**, **q** | Show the key guide or close the document. |
+
+Press **d** to compare the saved file with `HEAD`. The diff includes staged
+and unstaged edits as they appear on disk. A new file appears as additions.
+Press **b** to cycle between the merge base with the local default remote
+branch (`origin/main` if unset), the parent of `HEAD`, and `HEAD`. Press
+**[** or **]** to move between changes. Comparisons use the same path in
+both revisions and do not fetch or follow renames.
+
+The diff aligns rendered rows, including tables, code, diagrams, and
+formulas. Press **s** to check changes to front matter, markup, and link
+targets. The reader switches to the source diff when the rendered rows
+are identical but the source differs.
+
+Use fenced `mermaid` blocks for diagrams. Pan wide diagrams and source lines
+with **←** and **→**. Use `$…$` or `\(…\)` for inline math and `$$…$$`,
+`\[…\]`, or fenced `math` blocks for display math. The reader converts
+supported notation to Unicode. It shows the source when it cannot render
+a diagram or formula. The terminal layout can differ from a browser.
+
+Rendering uses local Nix packages. The reader formats Hugo commands,
+callouts, and checklists. It does not execute examples, evaluate HTML or
+JSX, fetch remote images, or follow links outside the checkout.
+
 ### Yabai – Tiling window manager
 
 - Instant tiling: new windows are placed automatically.

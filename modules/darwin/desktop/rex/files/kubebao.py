@@ -20,6 +20,8 @@ import workspaces as ws
 
 OVERVIEW = "KubeBao · Overview"
 FLAVOR = "org.kubebao.review"
+IMPACT = "org.kubebao.impact"
+ARCHITECTURE = "org.kubebao.architecture"
 # Only these repositories are queried. Never infer GitHub destinations from a
 # checkout, a branch, or a customer workspace. A missing entry is local only.
 GITHUB = {
@@ -74,9 +76,36 @@ def identify(path, roots):
     raise ValueError("Open a KubeBao repository or one of its worktrees first.")
 
 
+def checkout_for_review(win, focused):
+    # Rex hides a block's private options from session.view. Resolve the
+    # workspace from the terminals beneath a repository panel.
+    if focused["label"] == "KubeBao":
+        return ""
+    paths = set()
+    roots = repositories()
+    for pane in win["layers"][0]["blocks"]:
+        if pane.get("creator_name") != "com.superlogical.terminal":
+            continue
+        proc = (
+            ws.rex("block", "call", "-b", pane["block_id"], "process").get("foreground")
+            or {}
+        )
+        if proc.get("cwd"):
+            try:
+                name, path = identify(proc["cwd"], roots)
+            except ValueError:
+                continue
+            if name == focused["label"]:
+                paths.add(str(path))
+    if len(paths) != 1:
+        raise ValueError("Open the panel from the intended worktree's terminal.")
+    return paths.pop()
+
+
 def open_view(req):
     # All mutations are confined to the Rex layout.
-    block = {"flavor": FLAVOR, "label": "KubeBao"}
+    flavor = {"impact": IMPACT, "explore": ARCHITECTURE}.get(req["view"], FLAVOR)
+    block = {"flavor": flavor, "label": "KubeBao"}
     layout = {"block": block}
     if req["view"] == "overview":
         sessions = ws.rex("ls", "--json")["sessions"]
@@ -95,24 +124,45 @@ def open_view(req):
         )
         return {"session_id": sid, "window_id": new["window_id"]}
 
-    sid = req["session"]
+    if flavor == ARCHITECTURE and req.get("repo"):
+        sid = ws.session_id(ws.rex("ls", "--json")["sessions"], OVERVIEW)
+        if not sid:
+            raise ValueError("The KubeBao overview is not open.")
+    else:
+        sid = req["session"]
     view = ws.api("view", session_id=sid)
     wid = req.get("window") or view["active_window_id"]
     win = next(w for w in view["windows"] if w["window_id"] == wid)
     for layer in win["layers"]:
         for item in layer["blocks"]:
-            if item.get("flavor") == FLAVOR:
+            if item.get("flavor") == block["flavor"]:
                 ws.api("focus_block", session_id=sid, block_id=item["block_id"])
                 return {}
     bid = req.get("block") or win["focused_block_id"]
-    proc = ws.rex("block", "call", "-b", bid, "process").get("foreground") or {}
-    if not proc.get("cwd"):
-        raise ValueError("The focused pane has no checkout.")
-    name, path = identify(proc["cwd"], repositories())
-    block.update(
-        label=name,
-        options={"checkout": str(path), "session": sid, "return_block": bid},
+    focused = next(
+        b for layer in win["layers"] for b in layer["blocks"] if b["block_id"] == bid
     )
+    options = {"session": sid, "return_block": bid, "window": wid}
+    if flavor == ARCHITECTURE and req.get("repo"):
+        if focused.get("flavor") != FLAVOR:
+            raise ValueError("Select the KubeBao overview first.")
+        options["checkout"] = str(repositories()[req["repo"]])
+    elif flavor != FLAVOR and focused.get("flavor") == FLAVOR:
+        options["checkout"] = checkout_for_review(win, focused)
+    else:
+        proc = ws.rex("block", "call", "-b", bid, "process").get("foreground") or {}
+        if not proc.get("cwd"):
+            raise ValueError("The focused pane has no checkout.")
+        name, path = identify(proc["cwd"], repositories())
+        options["checkout"] = str(path)
+        block["label"] = name
+        if flavor == ARCHITECTURE:
+            options["directory"] = str(Path(proc["cwd"]).resolve().relative_to(path))
+    block["options"] = options
+    if flavor == IMPACT:
+        block["label"] = "Client impact"
+    elif flavor == ARCHITECTURE:
+        block["label"] = "Architecture"
     ws.api(
         "new_layer",
         session_id=sid,
@@ -209,14 +259,13 @@ def changed_files(path):
     return files - {""}
 
 
-def row(repo, title, badge, detail, lines=(), url=None, desk=None, tone="blue"):
-    def clean(s):
-        return " ".join(
-            re.sub(
-                r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]", " ", str(s)
-            ).split()
-        )
+def clean(s):
+    return " ".join(
+        re.sub(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]", " ", str(s)).split()
+    )
 
+
+def row(repo, title, badge, detail, lines=(), url=None, desk=None, tone="blue"):
     return {
         "repo": repo,
         "title": clean(title),
@@ -635,11 +684,25 @@ def snapshot(checkout=None):
 if __name__ == "__main__":
     try:
         request = json.load(sys.stdin)
-        if request.get("view") in ("overview", "context"):
+        if request.get("view") in ("overview", "context", "impact", "explore"):
             answer = open_view(request)
+        elif request.get("view") in ("architecture", "package"):
+            import architecture
+
+            if request["view"] == "package":
+                answer = architecture.details(request)
+            else:
+                answer = architecture.snapshot(request)
+        elif request.get("view") in ("compare_client", "source"):
+            import impact
+
+            if request["view"] == "source":
+                answer = impact.open_source(request)
+            else:
+                answer = impact.snapshot(request.get("checkout"))
         else:
             answer = snapshot(request.get("checkout"))
-        print(json.dumps(answer, ensure_ascii=False))
+        print(json.dumps(answer, ensure_ascii=False, separators=(",", ":")))
     except (
         ValueError,
         KeyError,

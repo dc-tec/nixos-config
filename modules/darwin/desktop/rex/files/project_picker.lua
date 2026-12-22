@@ -157,6 +157,18 @@ rex.bind("ctrl+cmd+p", "project_actions")
 
 -- Block plugins require Rex Server 1.1. Older servers keep all terminal actions.
 if rex.plugin then
+  rex.plugin {name="org.roel.markdown", module="markdown_block"}
+  rex.action {
+    name="markdown_reader", title="Read Markdown…",
+    description="Browse local documents, follow links and compare rendered changes.",
+    run=function(ctx)
+      if ctx.server or not ctx.session_id then error("Use a local Rex terminal.",0) end
+      local req={action="launch",session=ctx.session_id,window=ctx.window_id,block=ctx.block_id}
+      local result=rex.json.decode(run({home.."/.config/rex/markdown-reader"},rex.json.encode(req)))
+      if result.error then error(result.error,0) end
+    end,
+  }
+  rex.bind("cmd+opt+b","markdown_reader")
   rex.plugin {name="org.kubebao.review", module="review_block"}
   rex.action {
     name="kubebao_overview", title="KubeBao Overview",
@@ -168,6 +180,18 @@ if rex.plugin then
     description="Show a read-only panel for the current checkout or worktree.",
     run=function(ctx) review(ctx,"context") end,
   }
+  rex.action {
+    name="kubebao_impact", title="KubeBao Client Impact",
+    description="Compare Operator Client with local consumer pins and inspect references.",
+    run=function(ctx) review(ctx,"impact") end,
+  }
+  rex.action {
+    name="kubebao_architecture", title="KubeBao Architecture Explorer",
+    description="Follow package imports, decisions, local sources, tests and history.",
+    run=function(ctx) review(ctx,"explore") end,
+  }
   rex.bind("cmd+opt+o","kubebao_overview")
   rex.bind("cmd+opt+r","kubebao_context")
+  rex.bind("cmd+opt+i","kubebao_impact")
+  rex.bind("cmd+opt+a","kubebao_architecture")
 end
