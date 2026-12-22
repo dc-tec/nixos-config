@@ -5,7 +5,8 @@ on `127.0.0.1:3773`. A separate Caddy instance listens on `10.77.0.2:3773` and
 proxies HTTP and WebSocket connections to T3. It accepts requests only from the
 iPhone (`10.77.0.4`) and the workstation (`10.77.0.2`).
 
-Forge permits the phone to reach only TCP port 3773 on the workstation. It
+Forge permits the phone to reach only TCP ports 3773 (T3) and 7341 (the
+review desk) on the workstation. It
 blocks access to its own services, Chad, the lab networks, and other forwarding
 destinations. The phone has its own WireGuard key pair; its private key stays on
 the phone.
@@ -71,6 +72,16 @@ lsof -nP -iTCP:3773 -sTCP:LISTEN
 
 The expected listeners are T3 on `127.0.0.1:3773` and Caddy on
 `10.77.0.2:3773`. The proxy does not listen on the Mac's LAN addresses.
+
+## Review desk
+
+The same Caddy instance listens on `10.77.0.2:7341` and proxies to the
+reviewctl desk on `127.0.0.1:7341`, with the same address restriction. The desk
+rejects Host headers other than loopback, so its LaunchAgent runs
+`reviewctl serve -allow-host 10.77.0.2:7341`. Open `http://10.77.0.2:7341` on
+the phone while its tunnel is active. The desk has no login of its own; the
+WireGuard key, the Forge chain and the Caddy address match are its access
+control.
 
 ## Transport boundary
 

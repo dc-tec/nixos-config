@@ -1,0 +1,40 @@
+{
+  "KubeBao · Platform": {
+    "tabs": {
+      "Lifecycle Operator": "work/openbao-operator",
+      "Config Operator": "work/kubebao/openbao-config-operator",
+      "Runtime": "work/kubebao/openbao-runtime",
+      "Recovery": "work/kubebao/openbao-recovery"
+    }
+  },
+  "KubeBao · Developer Tools": {
+    "tabs": {
+      "Operator Client": "work/openbao-operator-client",
+      "CLI": "work/openbao-operator-cli",
+      "Console": "work/openbao-operator-console"
+    }
+  },
+  "KubeBao · Operations": {
+    "tabs": {
+      "Operator Demo": "work/openbao-operator-demo",
+      "Integration": {"path": "work/openbao-operator/test/integration", "layout": "shell"},
+      "Recovery Lab": {"path": "work/kubebao/openbao-recovery/lab", "layout": "shell"}
+    }
+  },
+  "OpenBao · Ecosystem": {
+    "tabs": {
+      "Observability": "work/openbao-observability",
+      "Kubernetes KMS": "work/openbao-kubernetes-kms",
+      "Secret Sync": "work/openbao-secret-sync",
+      "SAML Auth": "work/openbao-plugin-saml-auth"
+    }
+  },
+  "Infrastructure": {
+    "tabs": {
+      "NixOS Configuration": "personal/nixos-config",
+      "Nix Darwin": "personal/nix-darwin",
+      "OpenBao Maintenance": "work/openbao-maintenance"
+    }
+  },
+  "Socratic Tutor": {"tabs": {"Study": "personal/socratic-tutor"}}
+}

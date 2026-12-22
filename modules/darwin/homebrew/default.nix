@@ -15,6 +15,7 @@ _: {
 
     taps = [
       "anomalyco/tap"
+      "ardia-browser/tap"
       "FelixKratz/formulae"
       "manaflow-ai/cmux"
     ];
@@ -30,6 +31,7 @@ _: {
         start_service = true;
       }
       "actionlint"
+      "zizmor"
       "aws-vault"
       "checkov"
       "glab"
@@ -44,7 +46,7 @@ _: {
       "cloc"
       "pnpm"
       "semgrep"
-      "anomalyco/tap/opencode"
+      "anomalyco/tap/opencode-v2"
       "swtpm"
       "trivy"
       "unbound"
@@ -61,6 +63,7 @@ _: {
 
     casks = [
       "brave-browser"
+      "ardia-browser/tap/ardia"
       "thunderbird"
       "whatsapp"
       "mattermost"
@@ -79,6 +82,8 @@ _: {
       "betterdisplay"
       "spotify"
       "cmux"
+      "rex-app"
+      "antigravity-cli"
       "notion"
       "shottr"
       "powershell"

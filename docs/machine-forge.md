@@ -73,8 +73,9 @@ public interface.
 Relayed traffic is decrypted and re-encrypted on Forge, so lab administration
 protocols must be end-to-end encrypted. See `machine-chad.md` for the lab side.
 
-The iPhone peer can open TCP connections only to `10.77.0.2:3773`. The
-`forge-t3-mobile` chain accepts those connections and their TCP replies. It
+The iPhone peer can open TCP connections only to `10.77.0.2:3773` (T3) and
+`10.77.0.2:7341` (the review desk). The `forge-t3-mobile` chain accepts those
+connections and their TCP replies. It
 blocks all other forwarding involving the phone. A separate input rule blocks
 the phone from Forge's services, including services allowed for other VPN peers.
 See [T3 access from iPhone](t3-iphone-wireguard.md) for the client configuration
